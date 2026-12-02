@@ -3,8 +3,8 @@ import { ScanLine, Clapperboard } from "lucide-react";
 
 export const Header = () => {
   return (
-    <header className="sticky top-0 z-50 w-full bg-white dark:bg-[#171717] border-b border-[#D6D3D1] dark:border-[#404040]">
-      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-6 py-4 sm:px-8 lg:px-12">
+    <header className="w-full bg-white dark:bg-[#171717] border-b border-[#D6D3D1] dark:border-[#404040]">
+      <div className="sticky top-0 z-50 mx-auto flex w-full items-center justify-between gap-2 py-4 sm:px-8 lg:px-12">
         <div className="flex items-center gap-2">
           <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#9F0712] p-2 text-white">
             <Clapperboard size={22} />

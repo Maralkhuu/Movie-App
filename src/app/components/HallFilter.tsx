@@ -15,14 +15,14 @@ export const HallFilter = () => {
 
   const filteredArticles = selectedCategory === "All Halls";
   return (
-    <div>
-      <div className="border-b border-[#E2E2DA] py-4 flex gap-4 flex-wrap w-full mx-auto px-20">
+    <div className="max-w-7xl mx-auto">
+      <div className=" border-[#E2E2DA] py-4 flex gap-4 flex-wrap w-full mx-auto px-20">
         {categories.map((category) => (
           <button
             key={category}
             onClick={() => setSelectedCategory(category)}
             aria-pressed={selectedCategory === category}
-            className={`rounded px-3 py-2.5 text-xs transition-colors ${
+            className={`rounded border px-3 py-2.5 text-xs transition-colors ${
               selectedCategory === category
                 ? "bg-[#22241F] text-white"
                 : "text-[#65675F] hover:bg-[#EAE9E3]"
