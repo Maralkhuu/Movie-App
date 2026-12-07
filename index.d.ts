@@ -7,12 +7,13 @@ type Hall = {
 };
 
 type Movie = {
-   adult: boolean,
-    backdrop_path: string,
-    genre_ids: number[],
-    id: number,
-    title: string,
-    overview: string,
-    poster_path: string,
-    vote_average: number,
-}
+  [x: string]: any;
+  id: number;
+  adult: boolean;
+  backdrop_path: string | null;
+  genre_ids: number[];
+  title: string;
+  overview: string;
+  poster_path: string | null;
+  vote_average: number;
+};

@@ -14,20 +14,24 @@ export const requestMovieData = async <T>(path: string): Promise<T> => {
 
     return result;
   } catch (error) {
-    console.log(error);
+    throw new Error(error);
   }
 };
 
 const getSlot = (index: number) => ({
-    hall: hallIds[index % hallIds.length],
-    time: SHOWTIMES[Math.floor(index/ hallIds.length)]
+  hall: hallIds[index % hallIds.length],
+  time: SHOWTIMES[Math.floor(index / hallIds.length)],
 });
 
 export const getNowPlayingMovies = cache(async () => {
-  const movies = await requestMovieData<{ results: Movie[] }>("now_playing");
+  try {
+    const movies = await requestMovieData<{ results: Movie[] }>("now_playing");
 
-  return movies.results.map((movie, index) => ({
-    ...movie,
-    ...getSlot(index),
-  }));
+    return movies.results.map((movie, index) => ({
+      ...movie,
+      ...getSlot(index),
+    }));
+  } catch (error) {
+    throw new Error(error);
+  }
 });
