@@ -3,6 +3,7 @@ import React from "react";
 import { GENRES } from "@/lib/genres";
 import { Badge } from "@/components/ui/badge";
 import { Clock9 } from "lucide-react";
+import Link from "next/link";
 
 type MovieProps = {
   movie: Movie;
@@ -12,7 +13,7 @@ export const MovieBannerCard = ({ movie }: MovieProps) => {
   const GenreMatch = movie.genre_ids.map((id) => GENRES[id]);
 
   return (
-    <div className="group">
+    <Link href={`/movies/${movie.id}`} className="group">
       <div className="relative pb-4 shadow-sm h-130 transition hover:shadow-lg min-w-0 rounded-xl border border-[#525252] hover:border-white flex flex-col overflow-hidden dark:bg-[#171717] bg-[#FFFFFF] mt-10">
         <img
           src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
@@ -31,6 +32,6 @@ export const MovieBannerCard = ({ movie }: MovieProps) => {
           <Clock9 size={16} /> Daily · {movie.time}
         </p>
       </div>
-    </div>
+    </Link>
   );
 };

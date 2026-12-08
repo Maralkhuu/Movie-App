@@ -1,8 +1,8 @@
-import { Header } from "./components/Header";
-import { MovieCard } from "./components/MovieCard";
+import { Header } from "./components/Head/Header";
+import { MovieCard } from "./components/Head/MovieCard";
 import { getNowPlayingMovies } from "@/lib/tmdb";
 
-import { MovieSection } from "./components/_components/MovieSection";
+import { MovieSection } from "./components/Body/MovieSection";
 
 const Home = async () => {
   const movies = await getNowPlayingMovies();

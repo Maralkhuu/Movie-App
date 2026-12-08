@@ -1,4 +1,4 @@
-import { MovieBannerCard } from "../MovieBanner";
+import { MovieBannerCard } from "../Head/MovieBanner";
 
 type MovieFeedProps = {
   filteredMovie: Movie[];

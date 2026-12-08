@@ -16,4 +16,14 @@ type Movie = {
   overview: string;
   poster_path: string | null;
   vote_average: number;
+  videos: {
+    results: {
+      key: string;
+      name: string;
+    }[];
+  };
+};
+
+type Videos = {
+  results: string[a];
 };
