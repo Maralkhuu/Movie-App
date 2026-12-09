@@ -12,6 +12,8 @@ const categories = [
   "Hall E",
 ];
 
+export const SHOWTIMES = ["10:00"]
+
 type HallFilterProps = {
   selectedCategory: string;
   onCategoryChange: (category: string) => void;

@@ -1,9 +1,9 @@
-import { Suspense } from "react";
 import { Header } from "@/app/components/Head/Header";
 import { MovieHero } from "@/app/components/MovieDetails/MovieHero";
 import { getMovieDetails, getNowPlayingMovies } from "@/lib/tmdb";
 import { notFound } from "next/navigation";
-import { DateInput } from "@/app/components/MovieDetails/DateInput";
+import { BookingSection } from "@/app/components/MovieDetails/BookingSection";
+import { Seats } from "@/app/components/MovieDetails/Seats";
 
 export const generateStaticParams = async () => {
   const movies = await getNowPlayingMovies();
@@ -19,11 +19,12 @@ const MovieDetailPage = async ({ params }: PageProps<"/movies/[id]">) => {
   }
 
   return (
-    <div>
+    <div className="max-w-7xl mx-auto">
       <Header />
 
       <MovieHero foundMovie={foundMovie} />
-      <DateInput />
+      <BookingSection />
+      <Seats/>
     </div>
   );
 };

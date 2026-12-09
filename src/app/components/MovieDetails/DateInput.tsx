@@ -1,18 +1,18 @@
-"use client";
-
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { addDays, format } from "date-fns";
+
+type DateInputProps = {
+  selectedDate: string;
+  onDateChange: (date: string) => void;
+};
 
 const today = new Date();
 
 const dates = Array.from({ length: 7 }, (_, index) => addDays(today, index));
 
-export const DateInput = () => {
-  const [selectedDate, setSeletedDate] = useState("");
-
+export const DateInput = ({ selectedDate, onDateChange }: DateInputProps) => {
   return (
-    <div className="max-w-7xl mx-auto px-5 py-12 sm:px-8">
+    <div className="max-w-7xl mx-auto pt-12 ">
       <div className="flex justify-between">
         <div className="flex gap-3 items-center mb-5">
           <div className="rounded-full size-8 flex items-center justify-center bg-[#E5E5E51A]">
@@ -28,9 +28,15 @@ export const DateInput = () => {
         <div className="flex gap-3">
           {dates.map((date) => (
             <Button
-            key={format(date, "yyyy-MM-dd")}
-              onClick={() => setSeletedDate(date.toString())}
-              className="flex flex-col w-20 h-14 bg-[#FFFFFF0B] border border-[#525252] text-black dark:text-white"
+              key={format(date, "yyyy-MM-dd")}
+              onClick={() => onDateChange(format(date, "yyyy-MM-dd"))}
+              className={`flex flex-col w-20 h-14 border border-[#525252] text-black dark:text-white ${
+                selectedDate === format(date, "yyyy-MM-dd")
+                  ? "bg-[#E5E5E5]"
+                  : "bg-[#FFFFFF0B]"
+              }
+
+              `}
             >
               <span>{format(date, "MMM dd")}</span>
               <span>{format(date, "EEE")}</span>

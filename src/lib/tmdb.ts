@@ -47,4 +47,5 @@ export const getMovieDetails = cache(async (movieId: number) => {
   } catch (error) {
     console.log(error);
   }
+
 });
