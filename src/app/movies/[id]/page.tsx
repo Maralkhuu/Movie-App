@@ -3,7 +3,8 @@ import { MovieHero } from "@/app/components/MovieDetails/MovieHero";
 import { getMovieDetails, getNowPlayingMovies } from "@/lib/tmdb";
 import { notFound } from "next/navigation";
 import { BookingSection } from "@/app/components/MovieDetails/BookingSection";
-import { Seats } from "@/app/components/MovieDetails/Seats";
+
+export const instant = false;
 
 export const generateStaticParams = async () => {
   const movies = await getNowPlayingMovies();
@@ -14,17 +15,23 @@ const MovieDetailPage = async ({ params }: PageProps<"/movies/[id]">) => {
 
   const foundMovie = await getMovieDetails(Number(id));
 
-  if (!foundMovie) {
-    notFound;
+  const movies = await getNowPlayingMovies();
+
+  const scheduledMovie = movies.find((movie) => movie.id === foundMovie.id);
+
+  if (!foundMovie || !scheduledMovie) {
+    notFound();
   }
 
   return (
     <div className="max-w-7xl mx-auto">
       <Header />
 
-      <MovieHero foundMovie={foundMovie} />
-      <BookingSection />
-      <Seats/>
+      <MovieHero foundMovie={foundMovie} scheduledMovie={scheduledMovie} />
+      <BookingSection
+        scheduledMovie={scheduledMovie}
+        time={scheduledMovie.time}
+      />
     </div>
   );
 };

@@ -14,7 +14,7 @@ export const MovieBannerCard = ({ movie }: MovieProps) => {
 
   return (
     <Link href={`/movies/${movie.id}`} className="group">
-      <div className="relative pb-4 shadow-sm h-120 transition hover:shadow-lg min-w-0 rounded-xl border border-[#525252] hover:border-white flex flex-col overflow-hidden dark:bg-[#171717] bg-[#FFFFFF] mt-10">
+      <div className="relative pb-4 shadow-sm transition hover:shadow-lg min-w-0 rounded-xl border border-[#525252] hover:border-white flex flex-col overflow-hidden dark:bg-[#171717] bg-[#FFFFFF] mt-10">
         <img
           src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
           alt={movie.title}

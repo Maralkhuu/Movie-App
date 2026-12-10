@@ -6,8 +6,12 @@ import { ArrowLeft, Star } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
-export const MovieHero = ({ foundMovie }: { foundMovie: Movie }) => {
+type MovieHeroProps = {
+  foundMovie: Movie;
+  scheduledMovie: Movie;
+};
 
+export const MovieHero = ({ foundMovie, scheduledMovie }: MovieHeroProps) => {
   const [isTrailerOpen, setIsTrailerOpen] = useState(false);
 
   const video = foundMovie.videos.results.find(
@@ -38,7 +42,7 @@ export const MovieHero = ({ foundMovie }: { foundMovie: Movie }) => {
               />
             </div>
             <div className="max-w-2xl py-3">
-              <Badge className="ring ring-black bg-[#00000099] text-white">{`HALL ${foundMovie.hall}`}</Badge>
+              <Badge className="ring ring-black bg-[#00000099] text-white">{`HALL ${scheduledMovie.hall}`}</Badge>
               <h1 className="mt-4 md:text-6xl tracking-tight text-4xl font-black">
                 {foundMovie.title}
               </h1>

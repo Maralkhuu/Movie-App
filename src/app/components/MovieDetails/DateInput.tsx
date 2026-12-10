@@ -12,7 +12,7 @@ const dates = Array.from({ length: 7 }, (_, index) => addDays(today, index));
 
 export const DateInput = ({ selectedDate, onDateChange }: DateInputProps) => {
   return (
-    <div className="max-w-7xl mx-auto pt-12 ">
+    <div className="max-w-7xl mx-auto pt-12 px-5 sm:px-8">
       <div className="flex justify-between">
         <div className="flex gap-3 items-center mb-5">
           <div className="rounded-full size-8 flex items-center justify-center bg-[#E5E5E51A]">
@@ -29,7 +29,7 @@ export const DateInput = ({ selectedDate, onDateChange }: DateInputProps) => {
           {dates.map((date) => (
             <Button
               key={format(date, "yyyy-MM-dd")}
-              onClick={() => onDateChange(format(date, "yyyy-MM-dd"))}
+              onClick={() => onDateChange(format(date, "EEE, LLL dd, yyyy"))}
               className={`flex flex-col w-20 h-14 border border-[#525252] text-black dark:text-white ${
                 selectedDate === format(date, "yyyy-MM-dd")
                   ? "bg-[#E5E5E5]"

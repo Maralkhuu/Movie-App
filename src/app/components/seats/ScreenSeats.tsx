@@ -1,69 +1,59 @@
+import { HALLS, HallId } from "@/constants/hall";
 import { Button } from "@/components/ui/button";
-import { HALLS } from "@/constants/hall";
+import { useState } from "react";
 
-export const ScreenSeats = () => {
-  const hall = HALLS.A;
+type ScreenSeatProps = {
+  hall: HallId;
+  onSelect: (seatId: string) => void;
+  selectedSeat: string;
+};
+
+export const ScreenSeats = ({
+  hall,
+  onSelect,
+  selectedSeat,
+}: ScreenSeatProps) => {
+  const hallshow = HALLS[hall];
 
   return (
-    <div className="overflow-x-auto rounded-2xl border bg-card px-4 py-10">
-      <div className="mx-auto mb-10">
-        <div className="mx-auto mb-10 w-4/5">
+    <div>
+      <div className="space-y-2 overflow-x-auto border bg-card px-4 py-10">
+        <div className="mb-10">
           <div className="h-8 rounded-t-full border-t-2 border-primary/60 bg-linear-to-b from-primary/10 bg-transparent"></div>
           <p className="text-center text-xs tracking-widest">SCREEN THIS WAY</p>
         </div>
-        <div className="space-y-3">
-          {Array.from({ length: hall.rows }, (_, index) => {
-            const rowLabel = String.fromCharCode(65 + index);
 
-            const seats = Array.from(
-              { length: hall.columns },
-              (_, columnIndex) => columnIndex + 1,
-            );
+        {Array.from({ length: hallshow.rows }, (_, index) => {
+          const rowLabel = String.fromCharCode(65 + index);
 
-            const isVip = hall.vipRows.includes(rowLabel);
+          return (
+            <div key={`row-${index}`} className="flex gap-2 items-center">
+              {rowLabel}
 
-            const leftSeats = seats.slice(0, 6);
-            const rightSeats = seats.slice(6);
+              <div className="flex gap-2">
+                {Array.from({ length: hallshow.columns }, (_, columnIndex) => {
+                  const seatId = rowLabel + (columnIndex + 1);
 
-            return (
-              <div
-                className="mb-4 flex items-center gap-3"
-                key={`row-${index}`}
-              >
-                <div className="w-6 text-center">{rowLabel}</div>
-
-                <div className="flex items-center justify-center gap-3">
-                  <div className="flex gap-2">
-                    {leftSeats.map((seat) => (
+                  return (
+                    <div key={`row-${columnIndex}`}>
                       <Button
                         className="border-b-3 rounded-b rounded-t-lg size-8"
-                        key={seat}
                         variant="outline"
+                        onClick={() => {
+                          onSelect(seatId);
+                        }}
                       >
-                        {seat}
+                        {" "}
+                        {columnIndex + 1}
                       </Button>
-                    ))}
-                  </div>
-
-                  <div className="w-10" />
-
-                  <div className="flex gap-2">
-                    {rightSeats.map((seat) => (
-                      <Button
-                        className="border-b-3 rounded-b rounded-t-lg size-8"
-                        key={seat}
-                        variant="outline"
-                      >
-                        {seat}
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-                <div className="w-6 text-center">{rowLabel}</div>
+                    </div>
+                  );
+                })}
+                <div className="flex items-center">{rowLabel}</div>
               </div>
-            );
-          })}
-        </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
