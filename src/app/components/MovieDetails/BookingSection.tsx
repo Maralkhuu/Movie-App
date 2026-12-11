@@ -5,24 +5,54 @@ import { Showtimes } from "./ShowTime";
 import { ScreenSeats } from "../seats/ScreenSeats";
 import { ChooseYourShowTime } from "../seats/ChooseYourShowTime";
 import { Payout } from "../seats/Payout";
+import { price, vipPrice, HALLS, HallId } from "@/constants/hall";
+import { BookingForm } from "../seats/BookingForm";
 
 type MovieHeroProps = {
+  hall: HallId;
   scheduledMovie: Movie;
-  time: string
+  time: string;
 };
 
-export const BookingSection = ({ scheduledMovie,time }: MovieHeroProps) => {
+export const BookingSection = ({
+  scheduledMovie,
+  time,
+  hall,
+}: MovieHeroProps) => {
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
+  const [selectedSeat, setSelecetedSeat] = useState<string[]>([]);
+
   const handleDateChange = (date: string) => {
     setSelectedDate(date);
     setSelectedTime("");
   };
 
-  const [selectedSeat, setSelecetedSeat] = useState("");
   const onSelect = (seatId: string) => {
-    setSelecetedSeat(seatId);
+    setSelecetedSeat((previousSeat) => {
+      const result = previousSeat.includes(seatId);
+
+      if (result === true) {
+        return previousSeat.filter((seat) => seat !== seatId);
+      }
+
+      return [...previousSeat, seatId];
+    });
   };
+
+  let totalPrice = 0;
+
+  const hallConfig = hall ? HALLS[hall] : undefined;
+
+  if (hallConfig) {
+    totalPrice = selectedSeat.reduce((sum, seatId) => {
+      const rowLabel = seatId[0];
+      const isVip = hallConfig.vipRows.includes(rowLabel);
+      const seatPrice = isVip ? vipPrice : price;
+
+      return sum + seatPrice;
+    }, 0);
+  }
 
   return (
     <div className="">
@@ -40,15 +70,34 @@ export const BookingSection = ({ scheduledMovie,time }: MovieHeroProps) => {
           </div>
           <p className="font-semibold text-xl">Find your favorite seat</p>
         </div>
-        <p>{`HALL ${scheduledMovie.hall}`}</p>
+        <p className="text-muted-foreground text-xs">{`HALL ${scheduledMovie.hall}`}</p>
       </div>
       <div className="flex gap-10">
         {selectedTime ? (
-          <ScreenSeats selectedSeat={selectedSeat} onSelect={onSelect} hall={scheduledMovie.hall} />
+          <ScreenSeats
+            selectedSeat={selectedSeat}
+            onSelect={onSelect}
+            hall={scheduledMovie.hall}
+          />
         ) : (
           <ChooseYourShowTime />
         )}
-        <Payout selectedDate={selectedDate} selectedSeat={selectedSeat} time={time} hall={scheduledMovie.hall}/>
+        <Payout
+          selectedDate={selectedDate}
+          selectedSeat={selectedSeat}
+          time={time}
+          totalPrice={totalPrice}
+          hall={scheduledMovie.hall}
+          hallConfig={hallConfig}
+        />
+        {/* <BookingForm
+          scheduledMovie={scheduledMovie}
+          selectedDate={selectedDate}
+          selectedSeat={selectedSeat}
+          time={time}
+          totalPrice={totalPrice}
+          hall={scheduledMovie.hall}
+        /> */}
       </div>
     </div>
   );

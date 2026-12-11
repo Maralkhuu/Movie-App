@@ -37,6 +37,7 @@ export const getNowPlayingMovies = cache(async () => {
 });
 
 export const getMovieDetails = cache(async (movieId: number) => {
+
   try {
     const apiKey = process.env.TMDB_API_KEY;
     const response = await fetch(
@@ -49,3 +50,4 @@ export const getMovieDetails = cache(async (movieId: number) => {
   }
 
 });
+

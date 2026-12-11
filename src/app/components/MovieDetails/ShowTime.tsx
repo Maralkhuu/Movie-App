@@ -27,7 +27,7 @@ export const Showtimes = ({
             key={time}
             disabled={selectedDate === "" || isStarted}
             onClick={() => onTimeChange(time)}
-            className="rounded-lg border px-5 py-3 hover:bg-gray-300 disabled:cursor-not-allowed"
+            className="rounded-2lg border px-5 py-3 hover:bg-gray-300 disabled:cursor-not-allowed"
           >
             {isStarted ? "10:00 Started" : time}
           </Button>

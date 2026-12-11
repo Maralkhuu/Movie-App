@@ -1,12 +1,13 @@
 import { Button } from "@/components/ui/button";
-import { HallId } from "@/constants/hall";
-import { Sofa } from "lucide-react";
+import { HallId, HALLS, price, vipPrice } from "@/constants/hall";
+import { Sofa, ArrowRight } from "lucide-react";
 
 type PayoutProps = {
-  selectedSeat: string;
+  selectedSeat: string[];
   selectedDate: string;
   hall: HallId;
   time: string;
+  totalPrice: number;
 };
 
 export const Payout = ({
@@ -14,7 +15,23 @@ export const Payout = ({
   selectedDate,
   hall,
   time,
+  totalPrice,
 }: PayoutProps) => {
+  const hallConfig = hall ? HALLS[hall] : hall;
+
+  const seatPrices = selectedSeat.map((seatId) => {
+    const rowLabel = seatId[0];
+
+    const isVip = hallConfig.vipRows.includes(rowLabel);
+
+    const seatPrice = isVip ? vipPrice : price;
+
+    return {
+      seatId,
+      seatPrice,
+    };
+  });
+
   return (
     <div className="lg:block lg:w-75 lg:shrink-0">
       <div className="sticky top-28 rounded-2xl border bg-card p-6">
@@ -26,11 +43,30 @@ export const Payout = ({
             </p>
           </div>
           <p className="text-sm text-muted-foreground">
-            {[selectedDate, time, `Hall ${hall}`].join(" · ")}
+            {[selectedDate, time ? time : "Choose a showtime.", `Hall ${hall}`].filter(Boolean).join(" · ")}
           </p>
-          <p className="flex flex-wrap gap-2">{selectedSeat}</p>
-          <div></div>
-          <Button className="">Continue</Button>
+          <div className="flex flex-wrap gap-2 text-muted-foreground">
+            {selectedSeat.length === 0
+              ? "Your perfect seats are waiting."
+              : seatPrices.map((seat) => (
+                  <div
+                    className="rounded-lg w-27 border px-3 py-2 text-xs border-primary/30  text-primary dark:text-stone-200"
+                    key={seat.seatId}
+                  >
+                    {seat.seatId} · {seat.seatPrice.toLocaleString()} ₮
+                  </div>
+                ))}
+          </div>
+          <div className="flex justify-between items-center">
+            <p className="text-2xs text-muted-foreground ">
+              {selectedSeat.length} seats
+            </p>
+            <div className="text-2xl">₮ {totalPrice}</div>
+          </div>
+          <Button className="w-full h-12 flex items-center">
+            Continue
+            <ArrowRight />
+          </Button>
           <p className="text-[#A1A1A1] text-[10px] ">
             Seats are reserved when you confirm your booking.
           </p>
