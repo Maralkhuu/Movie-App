@@ -1,8 +1,12 @@
+"use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Form } from "@base-ui/react/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { HallId } from "@/constants/hall";
+
 
 type MovieHeroProps = {
   scheduledMovie: Movie;
@@ -21,12 +25,51 @@ export const BookingForm = ({
   time,
   totalPrice,
 }: MovieHeroProps) => {
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const router = useRouter();
+
+
+const handleBooking = async (event: React.FormEvent<HTMLFormElement>) => {
+  event.preventDefault();
+
+  try {
+    const response = await fetch("/api/tickets", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        scheduledMovie,
+        selectedDate,
+        selectedSeat,
+        hall,
+        time,
+        totalPrice,
+        fullName,
+        phone,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Booking failed");
+    }
+
+    router.push(`/ticket/${data.ticketId}`);
+  } catch (error) {
+    console.error("Booking error:", error);
+    alert("Booking failed. Please try again.");
+  }
+};
+
+
   return (
-    <Form className="grid w-full gap-4 text-sm text-popover-foreground">
+    <Form className="grid w-full gap-4 text-sm text-popover-foreground"
+    onSubmit={handleBooking}>
       <div className="flex flex-col gap-2">
-        <p className="font-heading font-medium text-2xl">
-          You're almost there
-        </p>
+        <p className="font-heading font-medium text-2xl">You're almost there</p>
         <p className="text-sm text-muted-foreground">
           Add your details to reserve these seats. No payment is collected in
           this learning app.
@@ -51,12 +94,22 @@ export const BookingForm = ({
       <div className="space-y-4">
         <div className="space-y-2">
           <p>Full name</p>
-          <Input placeholder="Your full name" type="text" />
+          <Input
+            placeholder="Your full name"
+            type="text"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+          />
         </div>
 
         <div className="space-y-2">
           <p>Phone number</p>
-          <Input placeholder="99112233" type="tel" />
+          <Input
+            placeholder="99112233"
+            type="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+          />
         </div>
 
         <p className="text-xs text-muted-foreground">
