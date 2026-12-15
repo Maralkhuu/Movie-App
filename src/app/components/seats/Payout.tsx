@@ -1,6 +1,14 @@
-import { Button } from "@/components/ui/button";
+
 import { HallId, HALLS, price, vipPrice } from "@/constants/hall";
 import { Sofa, ArrowRight } from "lucide-react";
+
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+
+} from "@/components/ui/dialog";
+import { ReactNode } from "react";
 
 type PayoutProps = {
   selectedSeat: string[];
@@ -8,6 +16,7 @@ type PayoutProps = {
   hall: HallId;
   time: string;
   totalPrice: number;
+  bookingForm: ReactNode;
 };
 
 export const Payout = ({
@@ -16,6 +25,7 @@ export const Payout = ({
   hall,
   time,
   totalPrice,
+  bookingForm,
 }: PayoutProps) => {
   const hallConfig = hall ? HALLS[hall] : hall;
 
@@ -43,7 +53,9 @@ export const Payout = ({
             </p>
           </div>
           <p className="text-sm text-muted-foreground">
-            {[selectedDate, time ? time : "Choose a showtime.", `Hall ${hall}`].filter(Boolean).join(" · ")}
+            {[selectedDate, time ? time : "Choose a showtime.", `Hall ${hall}`]
+              .filter(Boolean)
+              .join(" · ")}
           </p>
           <div className="flex flex-wrap gap-2 text-muted-foreground">
             {selectedSeat.length === 0
@@ -63,10 +75,17 @@ export const Payout = ({
             </p>
             <div className="text-2xl">₮ {totalPrice}</div>
           </div>
-          <Button className="w-full h-12 flex items-center">
-            Continue
-            <ArrowRight />
-          </Button>
+          <Dialog>
+            <DialogTrigger className="w-full h-12 flex items-center justify-center gap-2 rounded-md bg-primary text-primary-foreground hover:bg-primary/90">
+              Continue
+              <ArrowRight />
+            </DialogTrigger>
+
+            <DialogContent className="max-w-lg">
+           
+              {bookingForm}
+            </DialogContent>
+          </Dialog>
           <p className="text-[#A1A1A1] text-[10px] ">
             Seats are reserved when you confirm your booking.
           </p>

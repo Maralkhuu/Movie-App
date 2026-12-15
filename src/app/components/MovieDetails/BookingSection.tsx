@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import { DateInput } from "./DateInput";
 import { Showtimes } from "./ShowTime";
 import { ScreenSeats } from "../seats/ScreenSeats";
@@ -11,16 +11,17 @@ import { BookingForm } from "../seats/BookingForm";
 type MovieHeroProps = {
   hall: HallId;
   scheduledMovie: Movie;
-  time: string;
+
 };
 
 export const BookingSection = ({
   scheduledMovie,
-  time,
   hall,
+
 }: MovieHeroProps) => {
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
+
   const [selectedSeat, setSelecetedSeat] = useState<string[]>([]);
 
   const handleDateChange = (date: string) => {
@@ -54,15 +55,28 @@ export const BookingSection = ({
     }, 0);
   }
 
+  const bookingForm = (
+  <BookingForm
+    scheduledMovie={scheduledMovie}
+    selectedDate={selectedDate}
+    selectedSeat={selectedSeat}
+    time={selectedTime}
+    totalPrice={totalPrice}
+    hall={scheduledMovie.hall}
+  />
+);
+
   return (
-    <div className="">
+    <div>
       <DateInput selectedDate={selectedDate} onDateChange={handleDateChange} />
+
       <Showtimes
         selectedDate={selectedDate}
         times={["10:00"]}
         selectedTime={selectedTime}
         onTimeChange={setSelectedTime}
       />
+
       <div className="flex items-center justify-between mt-6 mb-6 px-5 sm:px-8">
         <div className="flex items-center gap-3">
           <div className="rounded-full size-8 flex items-center justify-center bg-[#E5E5E51A]">
@@ -70,8 +84,11 @@ export const BookingSection = ({
           </div>
           <p className="font-semibold text-xl">Find your favorite seat</p>
         </div>
-        <p className="text-muted-foreground text-xs">{`HALL ${scheduledMovie.hall}`}</p>
+        <p className="text-muted-foreground text-xs">
+          {`HALL ${scheduledMovie.hall}`}
+        </p>
       </div>
+
       <div className="flex gap-10">
         {selectedTime ? (
           <ScreenSeats
@@ -82,22 +99,15 @@ export const BookingSection = ({
         ) : (
           <ChooseYourShowTime />
         )}
+
         <Payout
           selectedDate={selectedDate}
           selectedSeat={selectedSeat}
-          time={time}
+          time={selectedTime}
           totalPrice={totalPrice}
           hall={scheduledMovie.hall}
-          hallConfig={hallConfig}
+          bookingForm={bookingForm}
         />
-        {/* <BookingForm
-          scheduledMovie={scheduledMovie}
-          selectedDate={selectedDate}
-          selectedSeat={selectedSeat}
-          time={time}
-          totalPrice={totalPrice}
-          hall={scheduledMovie.hall}
-        /> */}
       </div>
     </div>
   );
