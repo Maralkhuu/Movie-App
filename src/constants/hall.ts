@@ -44,3 +44,15 @@ export const SHOWTIMES = ["10:00", "13:00", "16:00", "19:00"];
 
 export const price = 20000
 export const vipPrice = 40000
+
+export type RegistrationPayLoad = {
+  fullName: string;
+  phoneNumber: string;
+  title: string;
+  selectedDate: string;
+  time: string;
+  hall: HallId;
+  selectedSeat: string[];
+  totalPrice: number;
+  movieId: number;
+};

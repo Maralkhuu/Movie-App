@@ -1,61 +1,35 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { getBooking } from "@/lib/cloud-storage";
+import { notFound } from "next/navigation";
+import { getMovieDetails } from "@/lib/tmdb";
 import { TicketInfo } from "./TicketInfo";
+import { Staff } from "./Staff";
 
-type Ticket = {
-  ticketId: string;
-  scheduledMovie: {
-    title: string;
-  };
-  selectedDate: string;
-  selectedSeat: string[];
-  hall: string;
-  time: string;
-  totalPrice: number;
-  fullName: string;
-  phone: string;
-};
+const TicketDetail = async ({
+  params,
+  searchParams,
+}: PageProps<"/ticket/[id]">) => {
+  const { id } = await params;
+  const search = await searchParams;
 
-const TicketPage = ({params}: PageProps<"/ticket/[id]">) => {
-  const { id } = useParams<{ id: string }>();
+  const booking = await getBooking(id);
 
-  const [ticket, setTicket] = useState<Ticket | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    const fetchTicket = async () => {
-      try {
-        const response = await fetch(`/api/tickets/${id}`);
-
-        if (!response.ok) {
-          throw new Error("Ticket not found");
-        }
-
-        const data = await response.json();
-        setTicket(data);
-      } catch (error) {
-        console.error(error);
-        setError("Unable to load ticket.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchTicket();
-  }, [id]);
-
-  if (loading) {
-    return <p className="p-6">Loading ticket...</p>;
+  if (!booking) {
+    notFound();
   }
 
-  if (error || !ticket) {
-    return <p className="p-6 text-red-500">{error || "Ticket not found"}</p>;
+  const movie = await getMovieDetails(booking.movieId);
+  if (!movie) {
+    notFound();
   }
 
-  return <TicketInfo/>;
+  const qr = search.qr ?? "";
+
+  return (
+    <div>
+      <TicketInfo booking={booking} movie={movie} />
+      {qr === "1" && <Staff />}
+    </div>
+  );
 };
 
-export default TicketPage;
+export default TicketDetail;

@@ -10,7 +10,7 @@ const Home = async () => {
 
   return (
     <div className="mx-auto w-full">
-      <div className="">
+      <div>
         <Header />
       </div>
       <div className="mt-10">

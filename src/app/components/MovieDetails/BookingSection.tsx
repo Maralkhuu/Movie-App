@@ -1,5 +1,5 @@
 "use client";
-import { ReactNode, useState } from "react";
+import { useState } from "react";
 import { DateInput } from "./DateInput";
 import { Showtimes } from "./ShowTime";
 import { ScreenSeats } from "../seats/ScreenSeats";
@@ -56,14 +56,15 @@ export const BookingSection = ({
   }
 
   const bookingForm = (
-  <BookingForm
-    scheduledMovie={scheduledMovie}
-    selectedDate={selectedDate}
-    selectedSeat={selectedSeat}
-    time={selectedTime}
-    totalPrice={totalPrice}
-    hall={scheduledMovie.hall}
-  />
+ <BookingForm
+  title={scheduledMovie.title}
+  movieId={scheduledMovie.id}
+  selectedDate={selectedDate}
+  selectedSeat={selectedSeat}
+  time={selectedTime}
+  totalPrice={totalPrice}
+  hall={scheduledMovie.hall}
+/>
 );
 
   return (

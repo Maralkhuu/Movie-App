@@ -1,3 +1,4 @@
+import Link from "next/link";
 import ThemeToggle from "./ThemeToggle";
 import { ScanLine, Clapperboard } from "lucide-react";
 
@@ -19,9 +20,9 @@ export const Header = () => {
             Now showing
           </p>
 
-          <button className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#D6D3D1] dark:border-[#404040]">
+          <Link href={"/scan"} className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#D6D3D1] dark:border-[#404040]">
             <ScanLine size={18} />
-          </button>
+          </Link>
 
           <ThemeToggle />
         </div>

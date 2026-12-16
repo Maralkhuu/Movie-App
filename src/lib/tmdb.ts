@@ -14,7 +14,7 @@ export const requestMovieData = async <T>(path: string): Promise<T> => {
 
     return result;
   } catch (error) {
-    throw new Error(error);
+    throw new Error();
   }
 };
 
@@ -32,7 +32,7 @@ export const getNowPlayingMovies = cache(async () => {
       ...getSlot(index),
     }));
   } catch (error) {
-    throw new Error(error);
+    throw new Error();
   }
 });
 
