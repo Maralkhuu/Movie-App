@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import { DateInput } from "./DateInput";
 import { Showtimes } from "./ShowTime";
 import { ScreenSeats } from "../seats/ScreenSeats";
@@ -7,33 +8,38 @@ import { ChooseYourShowTime } from "../seats/ChooseYourShowTime";
 import { Payout } from "../seats/Payout";
 import { price, vipPrice, HALLS, HallId } from "@/constants/hall";
 import { BookingForm } from "../seats/BookingForm";
+import { SavedSeats } from "@/lib/cloud-storage";
 
-type MovieHeroProps = {
+type BookingSectionProps = {
   hall: HallId;
   scheduledMovie: Movie;
-
+  time: string;
 };
 
 export const BookingSection = ({
   scheduledMovie,
   hall,
-
-}: MovieHeroProps) => {
+  time,
+}: BookingSectionProps) => {
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
+  const [selectedSeat, setSelectedSeat] = useState<string[]>([]);
+  const [takenSeats, setTakenSeats] = useState<string[]>([]);
 
-  const [selectedSeat, setSelecetedSeat] = useState<string[]>([]);
+  const [loadingSeats, setLoadingSeats] = useState(false);
 
   const handleDateChange = (date: string) => {
     setSelectedDate(date);
     setSelectedTime("");
+    setSelectedSeat([]);
+    setTakenSeats([]);
   };
 
   const onSelect = (seatId: string) => {
-    setSelecetedSeat((previousSeat) => {
-      const result = previousSeat.includes(seatId);
+    if (takenSeats.includes(seatId)) return;
 
-      if (result === true) {
+    setSelectedSeat((previousSeat) => {
+      if (previousSeat.includes(seatId)) {
         return previousSeat.filter((seat) => seat !== seatId);
       }
 
@@ -41,31 +47,65 @@ export const BookingSection = ({
     });
   };
 
-  let totalPrice = 0;
+  useEffect(() => {
+    if (!selectedDate || !selectedTime) {
+      setTakenSeats([]);
+      return;
+    }
 
-  const hallConfig = hall ? HALLS[hall] : undefined;
+    let active = true;
 
-  if (hallConfig) {
-    totalPrice = selectedSeat.reduce((sum, seatId) => {
-      const rowLabel = seatId[0];
-      const isVip = hallConfig.vipRows.includes(rowLabel);
-      const seatPrice = isVip ? vipPrice : price;
+    const fetchTakenSeats = async () => {
+      setLoadingSeats(true);
 
-      return sum + seatPrice;
-    }, 0);
-  }
+      try {
+        const seats = await SavedSeats({
+          movieId: scheduledMovie.id,
+          selectedDate,
+          time: selectedTime,
+          hall,
+        });
+
+        if (active) {
+          setTakenSeats(seats);
+          setSelectedSeat([]);
+        }
+      } catch (error) {
+        console.error("Failed to fetch taken seats:", error);
+      } finally {
+        if (active) {
+          setLoadingSeats(false);
+        }
+      }
+    };
+
+    fetchTakenSeats();
+
+    return () => {
+      active = false;
+    };
+  }, [scheduledMovie.id, selectedDate, selectedTime, hall]);
+
+  const hallConfig = HALLS[hall];
+
+  const totalPrice = selectedSeat.reduce((sum, seatId) => {
+    const rowLabel = seatId[0];
+    const isVip = hallConfig.vipRows.includes(rowLabel);
+
+    return sum + (isVip ? vipPrice : price);
+  }, 0);
 
   const bookingForm = (
- <BookingForm
-  title={scheduledMovie.title}
-  movieId={scheduledMovie.id}
-  selectedDate={selectedDate}
-  selectedSeat={selectedSeat}
-  time={selectedTime}
-  totalPrice={totalPrice}
-  hall={scheduledMovie.hall}
-/>
-);
+    <BookingForm
+      title={scheduledMovie.title}
+      movieId={scheduledMovie.id}
+      selectedDate={selectedDate}
+      selectedSeat={selectedSeat}
+      time={selectedTime}
+      totalPrice={totalPrice}
+      hall={hall}
+    />
+  );
 
   return (
     <div>
@@ -73,7 +113,7 @@ export const BookingSection = ({
 
       <Showtimes
         selectedDate={selectedDate}
-        times={["10:00"]}
+        times={[time]}
         selectedTime={selectedTime}
         onTimeChange={setSelectedTime}
       />
@@ -83,33 +123,40 @@ export const BookingSection = ({
           <div className="rounded-full size-8 flex items-center justify-center bg-[#E5E5E51A]">
             02
           </div>
+
           <p className="font-semibold text-xl">Find your favorite seat</p>
         </div>
-        <p className="text-muted-foreground text-xs">
-          {`HALL ${scheduledMovie.hall}`}
+
+        <p className="text-muted-foreground text-xs">{`HALL ${hall}`}</p>
+      </div>
+
+      {loadingSeats ? (
+        <p className="py-10 text-center text-muted-foreground">
+          Loading seats...
         </p>
-      </div>
+      ) : (
+        <div className="flex gap-10">
+          {selectedTime ? (
+            <ScreenSeats
+              selectedSeat={selectedSeat}
+              onSelect={onSelect}
+              hall={hall}
+              takenSeat={takenSeats}
+            />
+          ) : (
+            <ChooseYourShowTime />
+          )}
 
-      <div className="flex gap-10">
-        {selectedTime ? (
-          <ScreenSeats
+          <Payout
+            selectedDate={selectedDate}
             selectedSeat={selectedSeat}
-            onSelect={onSelect}
-            hall={scheduledMovie.hall}
+            time={selectedTime}
+            totalPrice={totalPrice}
+            hall={hall}
+            bookingForm={bookingForm}
           />
-        ) : (
-          <ChooseYourShowTime />
-        )}
-
-        <Payout
-          selectedDate={selectedDate}
-          selectedSeat={selectedSeat}
-          time={selectedTime}
-          totalPrice={totalPrice}
-          hall={scheduledMovie.hall}
-          bookingForm={bookingForm}
-        />
-      </div>
+        </div>
+      )}
     </div>
   );
 };

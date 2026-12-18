@@ -11,16 +11,25 @@ export const Header = () => {
             <Clapperboard size={22} />
           </div>
 
-          <p className="text-2xl font-semibold text-[#0A0A0A] dark:text-[#FAFAFA]">
+          <Link
+            href="/"
+            className="text-2xl font-semibold text-[#0A0A0A] dark:text-[#FAFAFA]"
+          >
             Box Office
-          </p>
+          </Link>
         </div>
         <div className="flex items-center gap-4">
-          <p className="text-sm text-[#171717] dark:text-[#E7E5E4]">
+          <Link
+            href="/#now-showing"
+            className="text-sm text-[#171717] dark:text-[#E7E5E4]"
+          >
             Now showing
-          </p>
+          </Link>
 
-          <Link href={"/scan"} className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#D6D3D1] dark:border-[#404040]">
+          <Link
+            href={"/scan"}
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#D6D3D1] dark:border-[#404040]"
+          >
             <ScanLine size={18} />
           </Link>
 

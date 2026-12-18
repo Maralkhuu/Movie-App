@@ -1,7 +1,4 @@
-import { HallId } from "@/constants/hall";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-
 import { Input } from "@/components/ui/input";
 import React, { useState } from "react";
 import { bookingSchema } from "@/lib/bookingSchema";

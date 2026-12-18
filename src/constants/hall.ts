@@ -1,3 +1,4 @@
+
 export const HALLS = {
   A: {
     rows: 8,
