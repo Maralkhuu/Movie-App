@@ -15,6 +15,7 @@ type TicketInfoProps = {
 export const TicketInfo = ({ booking, movie }: TicketInfoProps) => {
   const ticketRef = useRef<HTMLDivElement>(null);
 
+  // Download ticket
   const handleDownload = async () => {
     if (!ticketRef.current) return;
 
@@ -30,6 +31,43 @@ export const TicketInfo = ({ booking, movie }: TicketInfoProps) => {
       link.click();
     } catch (error) {
       console.error("Ticket download error:", error);
+    }
+  };
+
+  // Share ticket
+  const handleShare = async () => {
+    if (!ticketRef.current) return;
+
+    try {
+      const dataUrl = await toPng(ticketRef.current, {
+        cacheBust: true,
+        pixelRatio: 2,
+      });
+
+      const response = await fetch(dataUrl);
+      const blob = await response.blob();
+
+      const file = new File([blob], "movie-ticket.png", {
+        type: "image/png",
+      });
+
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({
+          title: "Box Office Ticket",
+          text: `My ticket for ${booking.title}`,
+          files: [file],
+        });
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        alert("Ticket link copied!");
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") {
+        return;
+      }
+
+      console.error("Ticket share error:", error);
+      alert("Unable to share ticket.");
     }
   };
 
@@ -83,6 +121,7 @@ export const TicketInfo = ({ booking, movie }: TicketInfoProps) => {
 
           <div>
             <p className="text-sm text-muted-foreground">Seats</p>
+
             <div className="mt-1 flex flex-wrap gap-1">
               {booking.selectedSeat.map((seat) => (
                 <span
@@ -95,10 +134,13 @@ export const TicketInfo = ({ booking, movie }: TicketInfoProps) => {
             </div>
           </div>
         </div>
+
         <div className="space-y-3 border-t border-dashed border-border bg-muted/30 p-4">
           <div>
             <p className="text-sm text-muted-foreground">Ticket holder</p>
+
             <p className="font-semibold">{booking.fullName}</p>
+
             <p className="text-sm text-muted-foreground">
               {booking.phoneNumber}
             </p>
@@ -106,6 +148,7 @@ export const TicketInfo = ({ booking, movie }: TicketInfoProps) => {
 
           <div className="flex items-center gap-3">
             <p>Total</p>
+
             <p className="text-lg font-bold">
               ₮ {booking.totalPrice.toLocaleString()}
             </p>
@@ -118,7 +161,7 @@ export const TicketInfo = ({ booking, movie }: TicketInfoProps) => {
           <div className="border-t border-border pt-5">
             <div className="flex flex-col items-center gap-3">
               <QRCodeSVG
-                value={`/ticket/${booking.id}?qr=1`}
+                value={booking.id}
                 size={200}
                 level="H"
                 includeMargin
@@ -129,6 +172,7 @@ export const TicketInfo = ({ booking, movie }: TicketInfoProps) => {
           </div>
         </div>
       </div>
+
       <div className="mt-5 space-y-3">
         <p className="font-semibold">Save your ticket before you leave.</p>
 
@@ -142,7 +186,11 @@ export const TicketInfo = ({ booking, movie }: TicketInfoProps) => {
             Download ticket
           </Button>
 
-          <Button variant="outline" className="h-12">
+          <Button
+            variant="outline"
+            onClick={handleShare}
+            className="h-12 flex-1"
+          >
             <Share2 />
             Share
           </Button>
