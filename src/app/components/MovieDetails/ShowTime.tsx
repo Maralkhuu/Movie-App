@@ -15,21 +15,38 @@ export const Showtimes = ({
 }: ShowtimesProps) => {
   const now = new Date();
 
-  return (
-    <div className="flex gap-3 px-5 sm:px-8">
-      {times.map((time) => {
-        const showtime = new Date(`${selectedDate}T${time}:00`);
+  const isStarted = (time: string) => {
+    if (!selectedDate) return false;
 
-        const isStarted = selectedDate !== "" && now >= showtime;
+    const [year, month, day] = selectedDate.split("-").map(Number);
+    const [hours, minutes] = time.split(":").map(Number);
+
+    const showtime = new Date(year, month - 1, day, hours, minutes, 0);
+
+    return now >= showtime;
+  };
+
+  return (
+    <div className="flex flex-wrap gap-3 px-5 sm:px-8">
+      {times.map((time) => {
+        const started = isStarted(time);
+        const isSelected = selectedTime === time;
 
         return (
           <Button
             key={time}
-            disabled={selectedDate === "" || isStarted}
+            disabled={!selectedDate || started}
             onClick={() => onTimeChange(time)}
-            className="rounded-2lg border px-5 py-3 hover:bg-gray-300 disabled:cursor-not-allowed"
+            className={`rounded-lg border px-5 py-3 ${
+              started
+                ? "cursor-not-allowed opacity-40"
+                : isSelected
+                  ? "border-[#9F0712] bg-[#9F0712] text-white"
+                  : "border-border bg-card hover:bg-gray-300 hover:text-black"
+            }`}
           >
-            {isStarted ? "10:00 Started" : time}
+            {time}
+            {started && " Started"}
           </Button>
         );
       })}

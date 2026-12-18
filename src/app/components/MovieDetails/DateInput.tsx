@@ -18,30 +18,35 @@ export const DateInput = ({ selectedDate, onDateChange }: DateInputProps) => {
           <div className="rounded-full size-8 flex items-center justify-center bg-[#E5E5E51A]">
             01
           </div>
+
           <p className="text-black dark:text-white font-semibold text-[20px]">
             Pick your moment
           </p>
         </div>
+
         <p className="text-[#A1A1A1] text-lg">Asia/Ulaanbaatar</p>
       </div>
+
       <div className="mb-5 flex gap-2 overflow-x-auto pb-2">
         <div className="flex gap-3">
-          {dates.map((date) => (
-            <Button
-              key={format(date, "yyyy-MM-dd")}
-              onClick={() => onDateChange(format(date, "EEE, LLL dd, yyyy"))}
-              className={`flex flex-col w-20 h-14 border border-[#525252] text-black dark:text-white ${
-                selectedDate === format(date, "yyyy-MM-dd")
-                  ? "bg-[#E5E5E5]"
-                  : "bg-[#FFFFFF0B]"
-              }
+          {dates.map((date) => {
+            const formattedDate = format(date, "yyyy-MM-dd");
 
-              `}
-            >
-              <span>{format(date, "MMM dd")}</span>
-              <span>{format(date, "EEE")}</span>
-            </Button>
-          ))}
+            return (
+              <Button
+                key={formattedDate}
+                onClick={() => onDateChange(formattedDate)}
+                className={`flex flex-col w-20 h-14 border border-[#525252] text-black dark:text-white ${
+                  selectedDate === formattedDate
+                    ? "bg-[#E5E5E5]"
+                    : "bg-[#FFFFFF0B]"
+                }`}
+              >
+                <span>{format(date, "MMM dd")}</span>
+                <span>{format(date, "EEE")}</span>
+              </Button>
+            );
+          })}
         </div>
       </div>
     </div>
