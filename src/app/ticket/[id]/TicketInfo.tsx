@@ -67,7 +67,6 @@ export const TicketInfo = ({ booking, movie }: TicketInfoProps) => {
       }
 
       console.error("Ticket share error:", error);
-      alert("Unable to share ticket.");
     }
   };
 
